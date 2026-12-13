@@ -10,10 +10,36 @@
 </head>
 <body>
   <h1>이미지 목록</h1>
-  <div class="grid">
-    <a href="images/kara-01.png" target="_blank"><img src="images/kara-01.png" alt="샘플 1" /></a>
-    <a href="images/배경-초원-강물.png" target="_blank"><img src="images/배경-초원-강물.png" alt="샘플 2" /></a>
-    <a href="images/청바지.png" target="_blank"><img src="images/청바지.png" alt="샘플 3" /></a>
-  </div>
+  <div id="gallery" class="grid"></div>
+
+  <script>
+    const owner = 'namkyoonlee';
+    const repo = 'sandol';
+    const folder = 'images';
+    const exts = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+
+    fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${folder}`)
+      .then((res) => res.json())
+      .then((files) => {
+        const gallery = document.getElementById('gallery');
+        if (!Array.isArray(files)) return;
+
+        files
+          .filter((f) => f.type === 'file' && exts.some((ext) => f.name.toLowerCase().endsWith(ext)))
+          .forEach((f) => {
+            const path = `${folder}/${encodeURIComponent(f.name)}`;
+            const a = document.createElement('a');
+            a.href = path;
+            a.target = '_blank';
+
+            const img = document.createElement('img');
+            img.src = path;
+            img.alt = f.name;
+
+            a.appendChild(img);
+            gallery.appendChild(a);
+          });
+      });
+  </script>
 </body>
 </html>
